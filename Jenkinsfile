@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -19,23 +20,28 @@ pipeline {
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('3. Check Docker') {
+            steps {
+                bat 'docker --version'
+            }
+        }
+
+        stage('4. Build & Tag Docker Image') {
             steps {
                 bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('5. Push Image to Registry') {
             steps {
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-               
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+            echo "Pipeline succeeded!"
         }
     }
 }
